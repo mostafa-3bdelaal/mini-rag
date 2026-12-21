@@ -2,6 +2,8 @@
 
 A modular Retrieval-Augmented Generation API built with FastAPI. You upload documents into a project, the service extracts and chunks the text, indexes the chunks in a vector database, and then answers questions about that project's documents.
 
+> Built while following the [mini-RAG course](https://github.com/bakrianoo/mini-rag) by Abu Bakr Soliman (Arabic video series). The course explains each step; this repository is my implementation of it.
+
 ## Features
 
 - Project-based document storage, with assets and chunks tracked in MongoDB
