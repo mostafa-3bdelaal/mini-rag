@@ -17,7 +17,7 @@ app=FastAPI()
 async def startup_db_client(): 
     
     settings = get_settings()
-    app.mong_connect = AsyncIOMotorClient(settings.MONGODB_URI)  
+    app.mong_connect = AsyncIOMotorClient(settings.MONGODB_URL)  
     app.db_client = app.mong_connect[settings.MONGODB_NAME]
 
 @app.on_event("shutdown")
