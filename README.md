@@ -98,3 +98,7 @@ uvicorn main:app --reload --host 0.0.0.0 --port 5000
 ## POSTMAN Collection
 
 Download the POSTMAN collection from [/assets/mini-rag-app.postman_collection.json](/assets/mini-rag-app.postman_collection.json).
+
+---
+
+If you want the same RAG idea in one file you can read in five minutes, see [RAG-PDF-Chatbot-Streamlit](https://github.com/mostafa-3bdelaal/RAG-PDF-Chatbot-Streamlit): one PDF, LangChain retrieval, Chroma, and a Streamlit UI.
