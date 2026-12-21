@@ -1,111 +1,84 @@
-# mini-RAG
+# mini-rag
 
-A modular Retrieval-Augmented Generation API built with FastAPI. You upload documents into a project, the service extracts and chunks the text, indexes the chunks in a vector database, and then answers questions about that project's documents.
+This is a minimal implementation of the RAG model for question answering.
 
-> Built while following the [mini-RAG course](https://github.com/bakrianoo/mini-rag) by Abu Bakr Soliman (Arabic video series). The course explains each step; this repository is my implementation of it.
+## The Course
 
-## Features
+This is an educational project where all of the codes where explained (step by step) via a set of `Arabic` youtube videos. Please check the list:
 
-- Project-based document storage, with assets and chunks tracked in MongoDB
-- PDF text extraction with PyMuPDF
-- Chunking with configurable size and overlap
-- Vector indexing in Qdrant, with configurable generation and embedding backends
-- Search over a project's index, or a full RAG answer built from the retrieved chunks
-- Docker Compose file for a local MongoDB
+| # | Title                                    | Link                                                                                                 | Codes                                              |
+|---|------------------------------------------|------------------------------------------------------------------------------------------------------|----------------------------------------------------|
+| 1 | About the Course ماذا ولمـــاذا          | [Video](https://www.youtube.com/watch?v=Vv6e2Rb1Q6w&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj)         | NA                                                 |
+| 2 | What will we build ماذا سنبنى في المشروع | [Video](https://www.youtube.com/watch?v=_l5S5CdxE-Q&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj&index=2) | NA                                                 |
+| 3 | Setup your tools الأدوات الأساسية        | [Video](https://www.youtube.com/watch?v=VSFbkFRAT4w&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj&index=3) | NA                                                 |
+| 4 | Project Architecture                     | [Video](https://www.youtube.com/watch?v=Ei_nBwBbFUQ&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj&index=4) | [branch](https://github.com/bakrianoo/mini-rag/tree/tut-001) |
+| 5 | Welcome to FastAPI                       | [Video](https://www.youtube.com/watch?v=cpOuCdzN_Mo&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj&index=5) | [branch](https://github.com/bakrianoo/mini-rag/tree/tut-002) |
+| 6 | Nested Routes + Env Values               | [Video](https://www.youtube.com/watch?v=CrR2Bz2Y7Hw&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj&index=6) | [branch](https://github.com/bakrianoo/mini-rag/tree/tut-003) |
+| 7 | Uploading a File                         | [Video](https://www.youtube.com/watch?v=5alMKCbFqWs&list=PLvLvlVqNQGHCUR2p0b8a0QpVjDUg50wQj&index=7) | [branch](https://github.com/bakrianoo/mini-rag/tree/tut-004) |
 
-## Tech stack
 
-- FastAPI + Uvicorn
-- MongoDB (Motor async driver)
-- Qdrant as the vector store
-- Groq for generation, Cohere for embeddings (both configurable)
-- PyMuPDF, LangChain text splitters
 
-## Project structure
 
+## Requirements
+
+- Python 3.8 or later
+
+#### Install Python using MiniConda
+
+1) Download and install MiniConda from [here](https://docs.anaconda.com/free/miniconda/#quick-command-line-install)
+2) Create a new environment using the following command:
+```bash
+$ conda create -n mini-rag python=3.8
 ```
-src/
-  main.py            # FastAPI app, MongoDB connection on startup
-  routes/            # base, data and nlp routers
-  controllers/       # data, project, process and NLP logic
-  models/            # MongoDB models, enums and response signals
-  stores/            # vector DB providers
-  helpers/           # settings and config
-  requirements.txt
-  .env.example
-docker/
-  docker-compose.yml # MongoDB on host port 27007
-  .env.example
+3) Activate the environment:
+```bash
+$ conda activate mini-rag
 ```
 
-## API
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/v1/` | App name and version |
-| POST | `/api/v1/data/upload/{project_id}` | Upload a file into a project |
-| POST | `/api/v1/nlp/index/push/{project_id}` | Chunk and index a project's files |
-| GET | `/api/v1/nlp/index/info/{project_id}` | Number of indexed items for a project |
-| POST | `/api/v1/nlp/index/search/{project_id}` | Vector search inside a project |
-| POST | `/api/v1/nlp/index/answer/{project_id}` | RAG answer for a question |
-
-## Setup
-
-### 1. Start MongoDB
+### (Optional) Setup you command line interface for better readability
 
 ```bash
-cd docker
-cp .env.example .env
-# set MONGO_INITDB_ROOT_USERNAME and MONGO_INITDB_ROOT_PASSWORD in .env
-docker compose up -d
+export PS1="\[\033[01;32m\]\u@\h:\w\n\[\033[00m\]\$ "
 ```
 
-MongoDB is exposed on `localhost:27007`.
+## Installation
 
-### 2. Configure the app
+### Install the required packages
 
 ```bash
-cd src
-cp .env.example .env
+$ pip install -r requirements.txt
 ```
 
-Fill in the values you need:
-
-- `MONGODB_URL`, `MONGODB_DATABASE` - point at the MongoDB from step 1
-- `GROQ_API_KEY` - for generation (`GENERATION_BACKEND="GROQ"`)
-- `COHERE_API_KEY` - for embeddings (`EMBEDDING_BACKEND="COHERE"`)
-- `FILE_ALLOWED_TYPES`, `FILE_MAX_SIZE` - upload limits
-
-### 3. Install and run
+### Setup the environment variables
 
 ```bash
-pip install -r requirements.txt
-# provider clients for the backends set in .env
-pip install qdrant-client cohere groq
-
-uvicorn main:app --reload --host 0.0.0.0 --port 5000
+$ cp .env.example .env
 ```
 
-Interactive API docs are at http://localhost:5000/docs.
+Set your environment variables in the `.env` file. Like `OPENAI_API_KEY` value.
 
-## Example flow
+## Run Docker Compose Services
 
 ```bash
-# upload a file into project 1
-curl -X POST http://localhost:5000/api/v1/data/upload/1 -F "file=@paper.pdf"
-
-# index the project
-curl -X POST http://localhost:5000/api/v1/nlp/index/push/1 \
-  -H "Content-Type: application/json" \
-  -d '{"do_reset": 1}'
-
-# ask a question about it
-curl -X POST http://localhost:5000/api/v1/nlp/index/answer/1 \
-  -H "Content-Type: application/json" \
-  -d '{"text": "What dataset did the paper use?", "limit": 3}'
+$ cd docker
+$ cp .env.example .env
 ```
 
-## Notes
+- update `.env` with your credentials
 
-- Each `project_id` keeps its own files and index, so several collections can live in one instance.
-- Generation and embedding backends are set in `.env`, so the same code can run against Groq, OpenAI or Cohere.
+
+
+```bash
+$ cd docker
+$ sudo docker compose up -d
+```
+
+## Run the FastAPI server
+
+```bash
+$ uvicorn main:app --reload --host 0.0.0.0 --port 5000
+```
+
+## POSTMAN Collection
+
+Download the POSTMAN collection from [/assets/mini-rag-app.postman_collection.json](/assets/mini-rag-app.postman_collection.json)
